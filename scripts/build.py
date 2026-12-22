@@ -118,14 +118,14 @@ def hero():
 .star{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{from{opacity:.15}to{opacity:.8}}''')
     hy = -R * math.sin(math.radians(21))
     hanoi = f'''<g class="hn" style="animation-delay:{delay(105.8):.2f}s"><g transform="translate(0 {hy:.1f})"><circle class="pulse" r="7" fill="none" stroke="#fff" stroke-width="1.5"/>
-<circle r="5.5" fill="#fff"/><rect x="13" y="-15" width="74" height="30" rx="15" fill="{BG}" fill-opacity=".85"/>{BODY.text(50, 6, 'Hanoi', 19, INK, 'middle')}</g></g>'''
+<circle r="5.5" fill="#fff"/><rect x="-37" y="13" width="74" height="30" rx="15" fill="{BG}" fill-opacity=".85"/>{BODY.text(0, 34, 'Hanoi', 19, INK, 'middle')}</g></g>'''
     stars = ''.join(f'<circle class="star" style="animation-delay:-{i * 7 % 40 / 10}s" cx="{(i * 389 + 57) % 1000}" cy="{(i * 211 + 31) % 440}" r="{1 + i % 3 * .4}" fill="#fff"/>' for i in range(46))
     ramp = [GREEN, CYAN, BLUE, VIOLET, PINK, VIOLET, BLUE, CYAN, GREEN]
     # two identical 1200px periods sliding left behind the name, seen through it
     sheen = ''.join(f'<stop offset="{i / 16:.4f}" stop-color="{c}"/>' for i, c in enumerate(ramp + ramp[1:]))
     name = BOLD.text(52, 178, 'Nguyen Phi', 84, '#fff', track=-2.5) + BOLD.text(52, 262, 'Cuong Manh', 84, '#fff', track=-2.5)
     defs = f'<clipPath id="name">{name}</clipPath><linearGradient id="sheen">{sheen}</linearGradient><radialGradient id="sea" cx=".35" cy=".3"><stop stop-color="#28307a" stop-opacity=".75"/><stop offset="1" stop-color="#0b0d20" stop-opacity=".9"/></radialGradient>'
-    roles = ['Software Engineer at Viettel Software', 'Candidate Master on Codeforces', 'Java and Spring Boot, React up front']
+    roles = ['Software Engineer at Viettel Software', 'Creator of English Supporter', 'Java and Spring Boot, React up front']
     body = f'''{stars}{BODY.text(55, 82, "Hi, I'm", 28, MUTED)}
 <g clip-path="url(#name)"><rect class="sheen" width="2400" height="300" fill="url(#sheen)"/></g>
 {''.join(f'<g class="role" style="animation-delay:{i * 4 - 0.6:.1f}s">{BODY.text(55, 322, r, 27, INK)}</g>' for i, r in enumerate(roles))}
