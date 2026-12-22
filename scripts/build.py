@@ -125,7 +125,7 @@ def hero():
     sheen = ''.join(f'<stop offset="{i / 16:.4f}" stop-color="{c}"/>' for i, c in enumerate(ramp + ramp[1:]))
     name = BOLD.text(52, 178, 'Nguyen Phi', 84, '#fff', track=-2.5) + BOLD.text(52, 262, 'Cuong Manh', 84, '#fff', track=-2.5)
     defs = f'<clipPath id="name">{name}</clipPath><linearGradient id="sheen">{sheen}</linearGradient><radialGradient id="sea" cx=".35" cy=".3"><stop stop-color="#28307a" stop-opacity=".75"/><stop offset="1" stop-color="#0b0d20" stop-opacity=".9"/></radialGradient>'
-    roles = ['Software Engineer at Viettel Software', 'Creator of English Supporter', 'Java and Spring Boot, React up front']
+    roles = ['Software Engineer at Viettel Software', 'Creator of LearnOS', 'Java and Spring Boot, React up front']
     body = f'''{stars}{BODY.text(55, 82, "Hi, I'm", 28, MUTED)}
 <g clip-path="url(#name)"><rect class="sheen" width="2400" height="300" fill="url(#sheen)"/></g>
 {''.join(f'<g class="role" style="animation-delay:{i * 4 - 0.6:.1f}s">{BODY.text(55, 322, r, 27, INK)}</g>' for i, r in enumerate(roles))}
@@ -190,7 +190,7 @@ def stack():
     save('stack.svg', 1000, 2 * H + G + 48, 'Tech stack: ' + ', '.join(l for _, l, _ in items), css, '', body, [(150, 0, 350, '#0c7f6e', .3), (850, 300, 380, '#7a2bd6', .35)])
 
 
-def english():
+def learnos():
     # memory decays, each review lifts it back and slows the next decay
     x, segs, dots = 560, [], []
     for i, (w, k) in enumerate([(46, 1.5), (66, 1.2), (92, .85), (190, .75)]):
@@ -201,14 +201,14 @@ def english():
     line = 'M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in segs)
     css = '.draw{stroke-dasharray:1;animation:draw 7s linear infinite}@keyframes draw{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}'
     defs = f'<linearGradient id="l" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="70" y2="200"><stop stop-color="{GREEN}"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="{PINK}"/></linearGradient>'
-    body = f'''{BOLD.text(44, 82, 'English Supporter', 46, INK, track=-1)}
-{BODY.text(46, 126, 'Vocabulary, IELTS, TOEIC, and a review', 23, MUTED)}{BODY.text(46, 156, 'schedule fitted to how you forget.', 23, MUTED)}
+    body = f'''{BOLD.text(44, 82, 'LearnOS', 46, INK, track=-1)}
+{BODY.text(46, 126, 'English, IELTS and programming, with a', 23, MUTED)}{BODY.text(46, 156, 'review schedule fitted to how you forget.', 23, MUTED)}
 {MONO.text(46, 214, 'Spring Boot  React  FastAPI  FSRS', 18, GREEN)}
 <path d="M560 70H954M560 200H954" stroke="#fff" stroke-opacity=".14"/><path d="{line}" fill="none" stroke="url(#l)" stroke-opacity=".25" stroke-width="3"/>
 <path class="draw once" pathLength="1" d="{line}" fill="none" stroke="url(#l)" stroke-width="4" stroke-linejoin="round"/>
 {''.join(f'<circle cx="{a}" cy="{b}" r="6" fill="{GREEN}"/>' for a, b, _ in dots)}
 {BODY.text(560, 48, 'remembered', 18, FAINT)}{BODY.text(954, 228, 'time', 18, FAINT, 'end')}'''
-    save('english.svg', 1000, 252, 'English Supporter: a learning platform with spaced repetition', css, defs, body, [(820, 60, 340, '#0c8f5e', .4), (80, 260, 300, '#1b55c9', .35)])
+    save('learnos.svg', 1000, 252, 'LearnOS: a self-study platform with spaced repetition', css, defs, body, [(820, 60, 340, '#0c8f5e', .4), (80, 260, 300, '#1b55c9', .35)])
 
 
 def universe():
@@ -365,5 +365,5 @@ if only_snake or '--refresh' in sys.argv:
 if not only_snake:
     if '--refresh' in sys.argv:
         refresh()
-    hero(); rating(json.loads(CF.read_text(encoding='utf-8'))); stack(); english(); universe(); cses()
+    hero(); rating(json.loads(CF.read_text(encoding='utf-8'))); stack(); learnos(); universe(); cses()
 snake(json.loads(CONTRIB.read_text()))

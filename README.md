@@ -8,7 +8,7 @@ I build backend systems at Viettel Software in Hanoi. Before that came competiti
 
 ## Things I built
 
-<a href="https://english.manhnpc.com/"><img src="assets/english.svg" width="100%" alt="English Supporter: vocabulary, IELTS and TOEIC practice with a review schedule fitted to how you forget"></a>
+<a href="https://learning.manhnpc.com/"><img src="assets/learnos.svg" width="100%" alt="LearnOS: English, IELTS and programming, with a review schedule fitted to how you forget"></a>
 
 <a href="https://github.com/cmanh75/manhnpc"><img src="assets/universe.svg" width="49%" alt="manhnpc.com: my self-hosted site, nine microservices folded into one"></a> <a href="https://github.com/cmanh75/my-cses-solution"><img src="assets/cses.svg" width="49%" alt="My C++ solutions to the CSES Problem Set"></a>
 
