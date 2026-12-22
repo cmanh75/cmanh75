@@ -4,6 +4,8 @@ I build backend systems at Viettel Software in Hanoi. Before that came competiti
 
 **[Website](https://manhnpc.com)** · **[LinkedIn](https://www.linkedin.com/in/cmanh75/)** · **[Codeforces](https://codeforces.com/profile/cmanh75)**
 
+<img src="assets/snake.svg" width="100%" alt="A rainbow snake eating my GitHub contributions from the last year">
+
 ## Things I built
 
 <a href="https://english.manhnpc.com/"><img src="assets/english.svg" width="100%" alt="English Supporter: vocabulary, IELTS and TOEIC practice with a review schedule fitted to how you forget"></a>

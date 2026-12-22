@@ -1,0 +1,29 @@
+name: Feed the snake
+
+on:
+  schedule:
+    - cron: '17 18 * * *' # 01:17 in Hanoi
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install fonttools==4.62.1 brotli
+      - run: python scripts/build.py --snake
+      - name: Commit if the calendar changed
+        run: |
+          git add assets/snake.svg scripts/data/contributions.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Feed the snake'
+          git push

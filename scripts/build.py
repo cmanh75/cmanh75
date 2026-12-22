@@ -2,9 +2,11 @@
 
     pip install fonttools brotli
     python scripts/build.py             # redraw from the saved snapshot
-    python scripts/build.py --refresh   # pull fresh Codeforces numbers first
+    python scripts/build.py --refresh   # pull fresh Codeforces and contribution numbers first
+    python scripts/build.py --snake     # refresh and redraw only the snake (the daily workflow)
 """
 import json, math, re, sys, urllib.request
+from collections import deque
 from datetime import date
 from pathlib import Path
 from fontTools.ttLib import TTFont
@@ -15,6 +17,7 @@ from fontTools.pens.transformPen import TransformPen
 HERE = Path(__file__).parent
 OUT = HERE.parent / 'assets'
 CF = HERE / 'data' / 'codeforces.json'
+CONTRIB = HERE / 'data' / 'contributions.json'
 HANDLE = 'cmanh75'
 
 BG, PANEL, INK, MUTED, FAINT = '#090a14', '#11132180', '#f4f5ff', '#a9aec8', '#7a80a0'
@@ -22,6 +25,8 @@ BG, PANEL, INK, MUTED, FAINT = '#090a14', '#11132180', '#f4f5ff', '#a9aec8', '#7
 RANKS = [(0, 'Newbie', '#9aa4b8'), (1200, 'Pupil', '#35e08a'), (1400, 'Specialist', '#1fd8e8'),
          (1600, 'Expert', '#5c82ff'), (1900, 'Candidate Master', '#cf5cff')]
 GREEN, CYAN, BLUE, VIOLET, PINK = '#35e08a', '#1fd8e8', '#5c82ff', '#cf5cff', '#ff5c9d'
+
+RAINBOW = ['#ff4d6d', '#ff9a3c', '#ffe03f', GREEN, CYAN, BLUE, VIOLET]
 
 
 class Face:
@@ -52,17 +57,20 @@ MONO = Face('jetbrains-mono-latin-500-normal.woff2')
 
 
 def save(name, w, h, title, css, defs, body, glows=()):
-    g = ''.join(f'<radialGradient id="g{i}"><stop stop-color="{c}" stop-opacity="{o}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+    g = ''.join(f'<radialGradient id="g{i}"><stop stop-color="{c}" stop-opacity="{min(o * 1.5, .9):.2f}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
                 for i, (_, _, _, c, o) in enumerate(glows))
     blobs = ''.join(f'<circle class="glow" style="animation-delay:-{i * 5}s" cx="{x}" cy="{y}" r="{r}" fill="url(#g{i})"/>'
                     for i, (x, y, r, _, _) in enumerate(glows))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{title}</title>
 <style>.glow{{animation:drift 14s ease-in-out infinite alternate}}@keyframes drift{{to{{transform:translate(50px,-24px)}}}}
+.edge{{animation:edge 7s linear infinite}}@keyframes edge{{to{{stroke-dashoffset:-1}}}}
 {css}
 @media (prefers-reduced-motion:reduce){{*{{animation-play-state:paused!important}}.once{{animation:none!important}}.motion{{display:none}}}}</style>
-<defs><clipPath id="frame"><rect width="{w}" height="{h}" rx="22"/></clipPath>{g}{defs}</defs>
+<defs><clipPath id="frame"><rect width="{w}" height="{h}" rx="22"/></clipPath>{g}{defs}
+<linearGradient id="edge" x2="1" y2="1">{''.join(f'<stop offset="{i / 6:.3f}" stop-color="{c}"/>' for i, c in enumerate(RAINBOW))}</linearGradient></defs>
 <g clip-path="url(#frame)"><rect width="{w}" height="{h}" fill="{BG}"/>{blobs}
-{body}</g><rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="21.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/></svg>'''
+{body}</g><rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="21.5" fill="none" stroke="url(#edge)" stroke-opacity=".5" stroke-width="1.5"/>
+<rect class="edge" x="1.5" y="1.5" width="{w - 3}" height="{h - 3}" rx="20.5" fill="none" stroke="url(#edge)" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray=".22 .28"/></svg>'''
     (OUT / name).write_text(svg, encoding='utf-8')
     print(f'{name:16} {len(svg) / 1024:.0f} KB')
 
@@ -75,7 +83,7 @@ def mix(stops, t):
 
 
 def hero():
-    R, cx, cy, T, STEP = 186, 768, 222, 44, 4.3
+    R, cx, cy, T, STEP = 186, 750, 222, 44, 4.3
     flat = json.loads((HERE / 'data' / 'land-dots.json').read_text())
     land = list(zip(flat[::2], flat[1::2]))
     css, dots = [], []
@@ -250,6 +258,96 @@ def cses():
     save('cses.svg', 490, 262, 'CSES Problem Set solutions in C++', css, '', body, [(380, 100, 230, '#1b55c9', .5), (60, 280, 220, '#b8740c', .3)])
 
 
+def route(food):
+    """Closed walk that eats everything: nearest square first, never through the snake's own body."""
+    def bfs(src, goal, wall):
+        prev, q = {src: None}, deque([src])
+        while q:
+            u = q.popleft()
+            if goal(u):
+                out = []
+                while u != src:
+                    out.append(u)
+                    u = prev[u]
+                return out[::-1]
+            for d in ((1, 0), (0, 1), (0, -1), (-1, 0)):
+                v = u[0] + d[0], u[1] + d[1]
+                if v not in prev and v not in wall and -1 <= v[0] <= 53 and -1 <= v[1] <= 7:
+                    prev[v] = u
+                    q.append(v)
+    left, path, eaten = set(food), [(-1, -1)], {}
+    while left:
+        step = bfs(path[-1], left.__contains__, set(path[-14:-1])) or bfs(path[-1], left.__contains__, ())
+        for c in step:
+            path.append(c)
+            if c in left:
+                left.remove(c)
+                eaten[c] = len(path) - 1
+    home = lambda c: c == path[0]
+    return path + (bfs(path[-1], home, set(path[-14:-1])) or bfs(path[-1], home, ())), eaten
+
+
+def snake(data):
+    P, S, X0, Y0, LEN = 17.6, 14, 42, 96, 18
+    cells = {(x, y): lv for x, y, lv in data['cells']}
+    path, eaten = route([c for c, lv in cells.items() if lv])
+    n = len(path) - 1
+    T = n * .12
+    at = lambda c: (X0 + c[0] * P, Y0 + c[1] * P)
+    pct = lambda k: f'{100 * k / n:.3f}%'
+    body_kf, head_kf, angle = '', '', None
+    for k, c in enumerate(path):
+        x, y = at(c)
+        ahead = path[k + 1] if k < n else path[1]
+        want = math.degrees(math.atan2(ahead[1] - c[1], ahead[0] - c[0]))
+        if angle is None:
+            angle = want
+        turn = (want - angle + 180) % 360 - 180
+        if turn or k in (0, n):
+            body_kf += f'{pct(k)}{{transform:translate({x:.1f}px,{y:.1f}px)}}'
+            head_kf += f'{pct(max(k - .3, 0))}{{transform:translate({x - .3 * P * math.cos(math.radians(angle)) * (k > 0):.1f}px,{y - .3 * P * math.sin(math.radians(angle)) * (k > 0):.1f}px) rotate({angle:.0f}deg)}}'
+            angle += turn
+            head_kf += f'{pct(k)}{{transform:translate({x:.1f}px,{y:.1f}px) rotate({angle:.0f}deg)}}'
+    css = [f'@keyframes b{{{body_kf}}}@keyframes h{{{head_kf}}}.b{{animation:b {T:.2f}s linear infinite}}.h{{animation:h {T:.2f}s linear infinite}}',
+           f'.f{{transform-box:fill-box;transform-origin:center;animation:{T:.2f}s linear infinite}}',
+           '.tongue{animation:tongue 1.1s steps(2) infinite}@keyframes tongue{50%{opacity:0}}']
+    grid = food = ''
+    for i, (c, lv) in enumerate(cells.items()):
+        x, y = at(c)
+        box = f'x="{x - S / 2:.1f}" y="{y - S / 2:.1f}" width="{S}" height="{S}" rx="4"'
+        grid += f'<rect {box}/>'
+        if lv:
+            k = eaten[c]
+            css.append(f'@keyframes f{i}{{0%,{pct(k - .5)}{{transform:none;opacity:1}}{pct(k + .8)}{{transform:scale(2.3) rotate(45deg);opacity:.9}}{pct(k + 2.6)},98.5%{{transform:scale(0);opacity:0}}}}')
+            hue = mix(RAINBOW, (c[0] + c[1] * 1.5) / 62)
+            food += f'<rect class="f" style="animation-name:f{i}" {box} fill="{mix([BG, hue], (.62, .78, .9, 1)[lv - 1])}"/>'
+    # tail first so the head is drawn on top
+    segs = ''.join(f'<g class="b" style="animation-delay:{-(T - i * .12 * .62):.2f}s"><circle r="{12.5 - i * .35:.1f}" fill="{c}" opacity=".22"/><circle r="{8.6 - i * .28:.1f}" fill="{c}"/></g>'
+                   for i in range(LEN, 0, -1) for c in [mix(RAINBOW, i / LEN)])
+    head = f'''<g class="h"><circle r="16" fill="{PINK}" opacity=".3"/><path class="tongue" d="M9 0H16M16 0L20-3M16 0L20 3" stroke="#ff4d6d" stroke-width="2" fill="none" stroke-linecap="round"/>
+<rect x="-10" y="-9.5" width="21" height="19" rx="9" fill="#fff"/><circle cx="4" cy="-4.2" r="2.6" fill="{BG}"/><circle cx="4" cy="4.2" r="2.6" fill="{BG}"/></g>'''
+    num = f"{data['total']:,}"
+    title = BOLD.text(34, 56, num, 40, 'url(#edge)', track=-1) + BODY.text(34 + BOLD.width(num, 40, -1) + 14, 55, 'contributions in the last year', 21, MUTED)
+    save('snake.svg', 1000, 242, f'A rainbow snake eating {num} contributions', ''.join(css), '',
+         f'{title}<g fill="#fff" fill-opacity=".07">{grid}</g>{food}{segs}{head}', [(140, 200, 330, '#c42a78', .4), (520, 40, 340, '#1b55c9', .4), (880, 210, 330, '#0c8f5e', .4)])
+
+
+def refresh_contributions():
+    # the public calendar, read signed out: only what any visitor can already see
+    req = urllib.request.Request(f'https://github.com/users/{HANDLE}/contributions', headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        html = r.read().decode()
+    days = sorted((m[1], int(m[2])) for t in re.findall(r'<td[^>]*data-date[^>]*>', html)
+                  if (m := re.search(r'data-date="([\d-]+)".*data-level="(\d)"', t)))
+    total = re.search(r'([\d,]+)\s+contributions?\s+in the last year', html)
+    if len(days) < 360 or not total:
+        raise SystemExit('GitHub changed its contribution calendar; keeping the previous drawing')
+    first = date.fromisoformat(days[0][0])
+    pad = first.isoweekday() % 7
+    cells = [[(i + pad) // 7, (i + pad) % 7, lv] for i, (_, lv) in enumerate(days)]
+    CONTRIB.write_text(json.dumps({'total': int(total[1].replace(',', '')), 'cells': cells}))
+
+
 def refresh():
     def call(method, param):
         with urllib.request.urlopen(f'https://codeforces.com/api/{method}?{param}={HANDLE}', timeout=60) as r:
@@ -260,7 +358,12 @@ def refresh():
                               'hardest': max(done.values()), 'history': [[c['ratingUpdateTimeSeconds'], c['newRating'], c['contestName']] for c in hist]}))
 
 
-if '--refresh' in sys.argv:
-    refresh()
 OUT.mkdir(exist_ok=True)
-hero(); rating(json.loads(CF.read_text(encoding='utf-8'))); stack(); english(); universe(); cses()
+only_snake = '--snake' in sys.argv
+if only_snake or '--refresh' in sys.argv:
+    refresh_contributions()
+if not only_snake:
+    if '--refresh' in sys.argv:
+        refresh()
+    hero(); rating(json.loads(CF.read_text(encoding='utf-8'))); stack(); english(); universe(); cses()
+snake(json.loads(CONTRIB.read_text()))
