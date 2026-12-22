@@ -202,13 +202,13 @@ def learnos():
     css = '.draw{stroke-dasharray:1;animation:draw 7s linear infinite}@keyframes draw{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}'
     defs = f'<linearGradient id="l" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="70" y2="200"><stop stop-color="{GREEN}"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="{PINK}"/></linearGradient>'
     body = f'''{BOLD.text(44, 82, 'LearnOS', 46, INK, track=-1)}
-{BODY.text(46, 126, 'English, IELTS and programming, with a', 23, MUTED)}{BODY.text(46, 156, 'review schedule fitted to how you forget.', 23, MUTED)}
+{BODY.text(46, 126, 'Remember what you learn.', 25, INK)}{BODY.text(46, 156, 'English, IELTS and software engineering.', 23, MUTED)}
 {MONO.text(46, 214, 'Spring Boot  React  FastAPI  FSRS', 18, GREEN)}
 <path d="M560 70H954M560 200H954" stroke="#fff" stroke-opacity=".14"/><path d="{line}" fill="none" stroke="url(#l)" stroke-opacity=".25" stroke-width="3"/>
 <path class="draw once" pathLength="1" d="{line}" fill="none" stroke="url(#l)" stroke-width="4" stroke-linejoin="round"/>
 {''.join(f'<circle cx="{a}" cy="{b}" r="6" fill="{GREEN}"/>' for a, b, _ in dots)}
 {BODY.text(560, 48, 'remembered', 18, FAINT)}{BODY.text(954, 228, 'time', 18, FAINT, 'end')}'''
-    save('learnos.svg', 1000, 252, 'LearnOS: a self-study platform with spaced repetition', css, defs, body, [(820, 60, 340, '#0c8f5e', .4), (80, 260, 300, '#1b55c9', .35)])
+    save('learnos.svg', 1000, 252, 'LearnOS: Remember what you learn', css, defs, body, [(820, 60, 340, '#0c8f5e', .4), (80, 260, 300, '#1b55c9', .35)])
 
 
 def universe():
